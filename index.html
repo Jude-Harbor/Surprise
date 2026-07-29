@@ -1195,7 +1195,7 @@ I love you, Elizabeth. For real.
           burstConfetti(reducedMotion ? 12 : 42);
           if (!reducedMotion) setTimeout(() => burstConfetti(20), 480);
           await typewriter(letterText, FINAL_COPY, 18);
-          finalContinueBtn.style.display = "inline-flex";
+          finalContinueBtn.style.display = "block";
         } catch (_) {
           toggleLoading(false);
           state.submitting = false;
