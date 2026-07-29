@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#12081f" />
+  <title>For You &#128140;</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-a: #12081f;
+      --bg-b: #2b0f37;
+      --bg-c: #0a1430;
+      --text: rgba(255, 255, 255, 0.96);
+      --muted: rgba(255, 255, 255, 0.7);
+      --line: rgba(255, 255, 255, 0.13);
+      --accent: #ff68a9;
+      --accent-2: #ffb2d5;
+      --shadow: 0 26px 80px rgba(0, 0, 0, 0.42);
+      --radius-xl: 30px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      overflow: hidden;
+      background: #090510;
+    }
+
+    body {
+      min-height: 100svh;
+      padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(255, 104, 169, 0.25), transparent 26%),
+        radial-gradient(circle at 82% 14%, rgba(159, 122, 255, 0.18), transparent 24%),
+        radial-gradient(circle at 50% 110%, rgba(255, 178, 213, 0.12), transparent 30%),
+        linear-gradient(145deg, var(--bg-a) 0%, var(--bg-b) 38%, var(--bg-c) 100%);
+      background-size: 140% 140%;
+      animation: bgShift 18s ease-in-out infinite alternate;
+    }
+
+    .scene {
+      position: relative;
+      width: min(100%, 420px);
+      height: calc(100svh - 20px);
+      max-height: 760px;
+      min-height: 0;
+      isolation: isolate;
+      display: grid;
+      place-items: center;
+    }
+
+    .ambient {
+      inset: -18%;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255, 104, 169, 0.14), transparent 24%),
+        radial-gradient(circle at 80% 22%, rgba(255, 255, 255, 0.05), transparent 20%),
+        radial-gradient(circle at 50% 82%, rgba(255, 178, 213, 0.12), transparent 26%);
+      filter: blur(14px);
+      animation: drift 16s ease-in-out infinite alternate;
+      z-index: 0;
+    }
+
+    .layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .particles { z-index: 1; }
+    .hearts { z-index: 2; }
+    .confetti { z-index: 40; }
+
+    .particle, .heart, .confetto {
+      position: absolute;
+      will-change: transform, opacity;
+      opacity: 0;
+    }
+
+    .particle {
+      width: 4px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.4);
+      filter: blur(0.25px);
+      animation: rise linear infinite;
+    }
+
+    .heart {
+      color: rgba(255, 178, 213, 0.55);
+      text-shadow: 0 0 20px rgba(255, 104, 169, 0.25);
+      font-size: 18px;
+      animation: heartRise linear infinite;
+    }
+
+    .confetto {
+      width: 8px;
+      height: 12px;
+      border-radius: 999px;
+      animation: confettiBurst 900ms ease-out forwards;
+    }
+
+    .card {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--line);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.08)),
+        linear-gradient(180deg, rgba(14, 10, 25, 0.78), rgba(19, 12, 35, 0.82));
+      box-shadow:
+        0 0 0 1px rgba(255, 104, 169, 0.08),
+        0 0 0 8px rgba(255, 104, 169, 0.05),
+        0 24px 90px rgba(0, 0, 0, 0.44),
+        0 0 36px rgba(255, 104, 169, 0.18);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255, 104, 169, 0.12), transparent 26%),
+        linear-gradient(135deg, rgba(255, 255, 255, 0.08), transparent 24%, transparent 76%, rgba(255, 255, 255, 0.04));
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .topbar, .content, .footer {
+      position: relative;
+      z-index: 1;
+    }
+
+    .topbar {
+      padding: 14px 14px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .progress-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.62);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      box-shadow: 0 0 20px rgba(255, 104, 169, 0.45);
+      transition: width 0.35s ease;
+    }
+
+    .content {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 14px 10px;
+      gap: 12px;
+      overflow: hidden;
+    }
+
+    .screen {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    .intro, .final {
+      width: 100%;
+      min-height: 0;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+    }
+
+    .intro.active,
+    .final.active {
+      display: flex;
+    }
+
+    .hero-heart {
+      font-size: 56px;
+      line-height: 1;
+      display: inline-block;
+      animation: pulse 1.8s ease-in-out infinite;
+      text-shadow: 0 0 32px rgba(255, 104, 169, 0.35);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: var(--accent-2);
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .title {
+      margin: 0;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(36px, 10vw, 48px);
+      line-height: 0.92;
+      letter-spacing: -0.05em;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .step-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+    }
+
+    .step-card {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      align-content: start;
+      gap: 12px;
+      padding: 2px 2px 0;
+      opacity: 0;
+      transform: translateX(18px) scale(0.99);
+      pointer-events: none;
+      transition: transform 0.34s ease, opacity 0.34s ease;
+    }
+
+    .step-card.active {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .step-card.exit-left {
+      opacity: 0;
+      transform: translateX(-18px) scale(0.985);
+    }
+
+    .step-label {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.66);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .question {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.45;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.96);
+    }
+
+    .field {
+      position: relative;
+      margin-top: 2px;
+    }
+
+    .field input {
+      width: 100%;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+      background: rgba(10, 8, 22, 0.56);
+      color: var(--text);
+      outline: none;
+      font: inherit;
+      font-size: 16px;
+      line-height: 1.25;
+      padding: 20px 14px 10px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      transition: border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease, transform 0.22s ease;
+    }
+
+    .field input::placeholder {
+      color: transparent;
+    }
+
+    .field label {
+      position: absolute;
+      left: 14px;
+      top: 14px;
+      color: rgba(255, 255, 255, 0.52);
+      font-size: 14px;
+      pointer-events: none;
+      transform-origin: left top;
+      transition: transform 0.18s ease, top 0.18s ease, color 0.18s ease;
+    }
+
+    .field input:focus,
+    .field input:not(:placeholder-shown) {
+      border-color: rgba(255, 104, 169, 0.5);
+      background: rgba(12, 9, 28, 0.68);
+      box-shadow: 0 0 0 4px rgba(255, 104, 169, 0.12);
+    }
+
+    .field input:focus + label,
+    .field input:not(:placeholder-shown) + label {
+      top: 7px;
+      transform: scale(0.84);
+      color: rgba(255, 207, 228, 0.95);
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 0;
+      border-radius: 16px;
+      min-height: 50px;
+      padding: 0 16px;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+      box-shadow: 0 16px 34px rgba(255, 104, 169, 0.2);
+      flex: 1;
+    }
+
+    .btn:active {
+      transform: scale(0.985);
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.01);
+    }
+
+    .btn-primary {
+      color: #160814;
+      background: linear-gradient(135deg, #ffd9ea, #ff8dc7);
+    }
+
+    .btn-secondary {
+      color: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: none;
+    }
+
+    .hint {
+      min-height: 18px;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.58);
+      line-height: 1.4;
+      margin-top: -2px;
+    }
+
+    .final {
+      gap: 14px;
+      align-items: stretch;
+      justify-content: center;
+    }
+
+    .gift {
+      border-radius: 26px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.07);
+      padding: 18px 16px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .gift-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: rgba(255, 207, 228, 0.95);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 11px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .gift-heart {
+      font-size: 44px;
+      line-height: 1;
+      display: inline-block;
+      margin-bottom: 10px;
+      animation: pulse 1.8s ease-in-out infinite;
+      text-shadow: 0 0 30px rgba(255, 104, 169, 0.34);
+    }
+
+    .letter-frame {
+      position: relative;
+      max-height: min(40svh, 300px);
+      overflow: auto;
+      padding: 0 10px 16px 4px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 167, 208, 0.9) rgba(255, 255, 255, 0.08);
+      -ms-overflow-style: none;
+    }
+
+    .letter-frame::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .letter-frame::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+    }
+
+    .letter-frame::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #ffd9ea, #ff7eb8);
+      border-radius: 999px;
+    }
+
+    .letter {
+      margin: 0;
+      white-space: pre-line;
+      font-size: 14px;
+      line-height: 1.62;
+      color: rgba(255, 255, 255, 0.94);
+      letter-spacing: -0.01em;
+    }
+
+    .scroll-cue {
+      position: absolute;
+      right: 8px;
+      bottom: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.84);
+      background: rgba(10, 8, 22, 0.54);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      pointer-events: none;
+      animation: cuePulse 1.5s ease-in-out infinite;
+    }
+
+    .final-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .btn-whatsapp {
+      color: white;
+      background: linear-gradient(135deg, #25d366, #1fb455);
+      box-shadow: 0 16px 34px rgba(37, 211, 102, 0.24);
+    }
+
+    .btn-whatsapp:hover {
+      box-shadow: 0 18px 38px rgba(37, 211, 102, 0.3);
+    }
+
+    .complete-note {
+      margin: 10px 0 0;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(24px, 6vw, 32px);
+      font-weight: 700;
+      line-height: 1.02;
+      letter-spacing: -0.04em;
+      color: rgba(255, 255, 255, 0.98);
+      text-align: center;
+      display: none;
+    }
+
+    .footer {
+      padding: 0 14px 14px;
+      text-align: center;
+      color: rgba(255, 255, 255, 0.66);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .footer strong {
+      color: rgba(255, 255, 255, 0.92);
+      font-weight: 700;
+    }
+
+    .toast-host {
+      position: fixed;
+      left: 50%;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      width: min(calc(100% - 24px), 360px);
+      display: grid;
+      gap: 10px;
+      z-index: 60;
+      pointer-events: none;
+    }
+
+    .toast {
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(14, 10, 25, 0.86);
+      color: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      font-size: 13px;
+      line-height: 1.4;
+      opacity: 0;
+      transform: translateY(12px) scale(0.98);
+      animation: toastIn 0.26s ease forwards, toastOut 0.26s ease forwards 2.74s;
+    }
+
+    .loading {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 5, 16, 0.42);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: grid;
+      place-items: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+      z-index: 80;
+    }
+
+    .loading.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .loading-card {
+      width: min(calc(100% - 32px), 260px);
+      padding: 22px 18px;
+      border-radius: 24px;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.08));
+      box-shadow: var(--shadow);
+    }
+
+    .loader-heart {
+      font-size: 34px;
+      display: inline-block;
+      margin-bottom: 10px;
+      animation: pulse 0.9s ease-in-out infinite;
+    }
+
+    .loading-text {
+      margin: 0;
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .loading-sub {
+      margin: 8px 0 0;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.62);
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background: rgba(6, 4, 14, 0.56);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+
+    .modal.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: min(100%, 360px);
+      border-radius: 26px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.08)),
+        rgba(16, 12, 28, 0.92);
+      box-shadow: var(--shadow);
+      padding: 20px 16px 16px;
+      text-align: center;
+    }
+
+    .modal-kicker {
+      display: inline-flex;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.78);
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 30px;
+      line-height: 0.96;
+      letter-spacing: -0.05em;
+    }
+
+    .modal-copy {
+      margin: 10px 0 0;
+      color: rgba(255, 255, 255, 0.74);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn-ghost {
+      color: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: none;
+    }
+
+    @keyframes cuePulse {
+      0%, 100% { transform: translateY(0); opacity: 0.7; }
+      50% { transform: translateY(-2px); opacity: 1; }
+    }
+
+    @keyframes bgShift {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 100% 50%; }
+    }
+
+    @keyframes drift {
+      from { transform: translate3d(-1%, -1%, 0) scale(1); }
+      to { transform: translate3d(2%, 2%, 0) scale(1.08); }
+    }
+
+    @keyframes rise {
+      0% { transform: translateY(0) translateX(0) scale(0.8); opacity: 0; }
+      14% { opacity: 0.9; }
+      100% { transform: translateY(-120svh) translateX(var(--drift, 20px)) scale(1.15); opacity: 0; }
+    }
+
+    @keyframes heartRise {
+      0% { transform: translateY(0) scale(0.7) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.88; }
+      100% { transform: translateY(-126svh) scale(1.2) rotate(18deg); opacity: 0; }
+    }
+
+    @keyframes confettiBurst {
+      0% { transform: translate(var(--x), var(--y)) scale(0.4) rotate(0deg); opacity: 0; }
+      15% { opacity: 1; }
+      100% { transform: translate(calc(var(--x) + var(--dx)), calc(var(--y) + var(--dy))) scale(1) rotate(360deg); opacity: 0; }
+    }
+
+    @keyframes toastIn {
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes toastOut {
+      to { opacity: 0; transform: translateY(10px) scale(0.98); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    @media (max-width: 420px) {
+      .scene {
+        height: calc(100svh - 20px);
+      }
+
+      .card {
+        border-radius: 26px;
+      }
+
+      .content {
+        padding: 15px 12px 8px;
+      }
+
+      .topbar {
+        padding: 12px 12px 9px;
+      }
+
+      .title {
+        font-size: clamp(34px, 11vw, 42px);
+      }
+
+      .subtitle {
+        font-size: 12px;
+      }
+
+      .question {
+        font-size: 16px;
+      }
+
+      .btn {
+        min-height: 48px;
+        font-size: 14px;
+      }
+
+      .gift {
+        padding: 16px 14px;
+      }
+
+      .letter-frame {
+        max-height: min(38svh, 270px);
+      }
+
+      .letter {
+        font-size: 13px;
+        line-height: 1.58;
+      }
+    }
+
+    @media (max-height: 700px) {
+      .scene {
+        height: calc(100svh - 20px);
+      }
+
+      .content {
+        padding-top: 14px;
+      }
+
+      .hero-heart {
+        font-size: 50px;
+      }
+
+      .letter-frame {
+        max-height: min(34svh, 240px);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+  <div class="layer particles" id="particleLayer" aria-hidden="true"></div>
+  <div class="layer hearts" id="heartLayer" aria-hidden="true"></div>
+  <div class="layer confetti" id="confettiLayer" aria-hidden="true"></div>
+
+  <main class="scene">
+    <section class="card" aria-label="Romantic quiz">
+      <header class="topbar">
+        <div class="progress-row">
+          <span id="progressLabel">Welcome</span>
+          <span id="progressPercent">0%</span>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </header>
+
+      <div class="content">
+        <section class="screen active intro" id="welcomeScreen">
+          <div class="hero-heart">&#128150;</div>
+          <div class="eyebrow">For You &#128140;</div>
+          <h1 class="title">For You</h1>
+          <p class="subtitle">A tiny love letter, hidden behind three questions.</p>
+          <div class="actions" style="margin-top: 4px;">
+            <button class="btn btn-primary" id="beginBtn" type="button">Begin &rarr;</button>
+          </div>
+        </section>
+
+        <section class="screen" id="quizScreen">
+          <div class="step-wrap">
+            <div class="step-card active" id="stepCard">
+              <div class="step-label" id="questionCounter">Question 1/3</div>
+              <p class="question" id="questionText"></p>
+              <div class="field">
+                <input id="answerInput" type="text" placeholder=" " autocomplete="off" />
+                <label id="answerLabel" for="answerInput">Your answer</label>
+              </div>
+              <div class="actions">
+                <button class="btn btn-secondary" id="backBtn" type="button">Back</button>
+                <button class="btn btn-primary" id="nextBtn" type="button">Next &rarr;</button>
+              </div>
+              <div class="hint" id="hintText">Take your time, baby.</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="screen" id="finalScreen">
+          <div class="final">
+            <div class="gift">
+              <div class="gift-badge">Love letter delivered</div>
+              <div class="gift-heart">&#128150;</div>
+              <div class="letter-frame">
+                <p class="letter" id="letterText"></p>
+                <div class="scroll-cue" id="scrollCue">Scroll down ↓</div>
+              </div>
+              <div class="final-actions">
+                <button class="btn btn-whatsapp" id="finalContinueBtn" type="button" style="display:none;">Talk to me</button>
+              </div>
+              <p class="complete-note" id="completeNote"></p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <footer class="footer">Made with &#10084;&#65039; for <strong>Elizabeth</strong></footer>
+    </section>
+  </main>
+
+  <div class="toast-host" id="toastHost" aria-live="polite" aria-atomic="true"></div>
+  <div class="loading" id="loadingOverlay" aria-hidden="true">
+    <div class="loading-card">
+      <div class="loader-heart">&#128150;</div>
+      <p class="loading-text">Sending your answers...</p>
+      <p class="loading-sub">Just a second, darling.</p>
+    </div>
+  </div>
+
+  <div class="modal" id="whatsappModal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="whatsappTitle">
+      <div class="modal-kicker">One more thing</div>
+      <h2 class="modal-title" id="whatsappTitle">Take this to WhatsApp?</h2>
+      <p class="modal-copy">I can open WhatsApp with a sweet message ready for you to send.</p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="closeWhatsAppModal" type="button">Not yet</button>
+        <button class="btn btn-whatsapp" id="openWhatsAppBtn" type="button">Open WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const FORM_ENDPOINT = "https://formspree.io/f/xgogqeew";
+      const FINAL_COPY = `See, I made you answer all those questions first because I wanted you to remember why we're us before I drop this on you...
+
+I love you. Not because it's Girlfriend's Day. Not because I'm supposed to. But because even when I'm broke, even when we're miles apart, you're still the first person I want to talk to every single morning.
+
+I know I don't say it enough, but you're genuinely the best thing that's happened to me. No cap.
+
+One day, I'll spoil you properly. For now, take this website as proof that I'd rather build something for you than buy something for anyone else.
+
+I love you, Elizabeth. For real.
+
+— Your Jude`;
+
+      const questions = [
+        { key: "favorite_memory", prompt: "What's your favorite memory with me?", label: "Favorite memory" },
+        { key: "love_us", prompt: "What's one thing you love about us?", label: "What you love" },
+        { key: "song", prompt: "What's a song that makes you think of me?", label: "Song reminder" }
+      ];
+
+      const state = {
+        view: "welcome",
+        index: 0,
+        answers: { favorite_memory: "", love_us: "", song: "" },
+        submitting: false,
+        finalVisible: false
+      };
+
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      const welcomeScreen = document.getElementById("welcomeScreen");
+      const quizScreen = document.getElementById("quizScreen");
+      const finalScreen = document.getElementById("finalScreen");
+      const stepCard = document.getElementById("stepCard");
+      const questionText = document.getElementById("questionText");
+      const questionCounter = document.getElementById("questionCounter");
+      const answerInput = document.getElementById("answerInput");
+      const answerLabel = document.getElementById("answerLabel");
+      const beginBtn = document.getElementById("beginBtn");
+      const backBtn = document.getElementById("backBtn");
+      const nextBtn = document.getElementById("nextBtn");
+      const hintText = document.getElementById("hintText");
+      const progressLabel = document.getElementById("progressLabel");
+      const progressPercent = document.getElementById("progressPercent");
+      const progressFill = document.getElementById("progressFill");
+      const letterText = document.getElementById("letterText");
+      const finalContinueBtn = document.getElementById("finalContinueBtn");
+      const completeNote = document.getElementById("completeNote");
+      const scrollCue = document.getElementById("scrollCue");
+      const whatsappModal = document.getElementById("whatsappModal");
+      const closeWhatsAppModal = document.getElementById("closeWhatsAppModal");
+      const openWhatsAppBtn = document.getElementById("openWhatsAppBtn");
+      const toastHost = document.getElementById("toastHost");
+      const loadingOverlay = document.getElementById("loadingOverlay");
+      const particleLayer = document.getElementById("particleLayer");
+      const heartLayer = document.getElementById("heartLayer");
+      const confettiLayer = document.getElementById("confettiLayer");
+      const letterFrame = document.querySelector(".letter-frame");
+      const WHATSAPP_URL = `https://api.whatsapp.com/send?text=${encodeURIComponent(
+        "I just finished the love letter and wanted to send this to you 💌"
+      )}`;
+
+      function updateBackgroundLayers() {
+        for (let i = 0; i < 24; i++) {
+          const dot = document.createElement("span");
+          dot.className = "particle";
+          dot.style.left = `${Math.random() * 100}%`;
+          dot.style.top = `${78 + Math.random() * 22}%`;
+          dot.style.width = dot.style.height = `${3 + Math.random() * 4}px`;
+          dot.style.opacity = `${0.12 + Math.random() * 0.35}`;
+          dot.style.animationDuration = `${10 + Math.random() * 12}s`;
+          dot.style.animationDelay = `${Math.random() * 10}s`;
+          dot.style.setProperty("--drift", `${-24 + Math.random() * 48}px`);
+          particleLayer.appendChild(dot);
+        }
+
+        for (let i = 0; i < 14; i++) {
+          const heart = document.createElement("span");
+          heart.className = "heart";
+          heart.textContent = "♥";
+          heart.style.left = `${Math.random() * 100}%`;
+          heart.style.fontSize = `${12 + Math.random() * 18}px`;
+          heart.style.opacity = `${0.18 + Math.random() * 0.4}`;
+          heart.style.animationDuration = `${14 + Math.random() * 12}s`;
+          heart.style.animationDelay = `${Math.random() * 12}s`;
+          heart.style.setProperty("--drift", `${-30 + Math.random() * 60}px`);
+          heartLayer.appendChild(heart);
+        }
+      }
+
+      function playClick() {
+        try {
+          if (reducedMotion) return;
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = playClick.ctx || new AudioCtx();
+          playClick.ctx = ctx;
+          if (ctx.state === "suspended") ctx.resume();
+
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(540, now);
+          osc.frequency.exponentialRampToValueAtTime(280, now + 0.07);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(0.025, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.12);
+        } catch (_) {}
+      }
+
+      function showToast(message) {
+        const toast = document.createElement("div");
+        toast.className = "toast";
+        toast.textContent = message;
+        toastHost.appendChild(toast);
+        setTimeout(() => toast.remove(), 3100);
+      }
+
+      function setActiveScreen(target) {
+        [welcomeScreen, quizScreen, finalScreen].forEach((screen) => screen.classList.remove("active"));
+        target.classList.add("active");
+      }
+
+      function setProgress(percent, label) {
+        const clamped = Math.max(0, Math.min(100, percent));
+        progressFill.style.width = `${clamped}%`;
+        progressPercent.textContent = `${clamped}%`;
+        progressLabel.textContent = label;
+      }
+
+      function updateProgress() {
+        const total = questions.length;
+        const step = state.index + 1;
+        const progress = Math.round((step / total) * 75);
+        progressLabel.textContent = `Question ${step}/${total}`;
+        progressPercent.textContent = `${progress}%`;
+        progressFill.style.width = `${progress}%`;
+        questionCounter.textContent = `Question ${step}/${total}`;
+        questionText.textContent = questions[state.index].prompt;
+        answerLabel.textContent = questions[state.index].label;
+        hintText.textContent = state.index === 2 ? "One more darling..." : "Press Enter to continue.";
+        nextBtn.textContent = state.index === 2 ? "Reveal \u{1F4AB}" : "Next \u2192";
+        backBtn.style.visibility = state.index === 0 ? "hidden" : "visible";
+        answerInput.value = state.answers[questions[state.index].key] || "";
+        if (state.view === "quiz") {
+          answerInput.focus({ preventScroll: true });
+        }
+      }
+
+      function swapQuestion(nextIndex) {
+        if (nextIndex < 0 || nextIndex >= questions.length) return;
+        stepCard.classList.remove("active");
+        stepCard.classList.add("exit-left");
+        setTimeout(() => {
+          state.index = nextIndex;
+          updateProgress();
+          stepCard.classList.remove("exit-left");
+          void stepCard.offsetWidth;
+          stepCard.classList.add("active");
+        }, reducedMotion ? 0 : 260);
+      }
+
+      function validateAnswer() {
+        const value = answerInput.value.trim();
+        if (!value) {
+          showToast(state.index === 0 ? "Babe... you skipped one \u{1F60F}" : "Fill this one for me? \u{1F97A}");
+          stepCard.animate(
+            [
+              { transform: "translateX(0)" },
+              { transform: "translateX(-6px)" },
+              { transform: "translateX(6px)" },
+              { transform: "translateX(0)" }
+            ],
+            { duration: reducedMotion ? 0 : 260, iterations: 1 }
+          );
+          return null;
+        }
+        return value;
+      }
+
+      function burstConfetti(count = 36) {
+        const rect = document.querySelector(".card").getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height * 0.26;
+        const palette = ["#ff86bf", "#ffd3e6", "#ffffff", "#ff5f9e", "#a78bfa", "#ffcadf"];
+
+        for (let i = 0; i < count; i++) {
+          const confetto = document.createElement("span");
+          confetto.className = "confetto";
+          confetto.style.left = "0";
+          confetto.style.top = "0";
+          confetto.style.background = palette[i % palette.length];
+          confetto.style.setProperty("--x", `${cx}px`);
+          confetto.style.setProperty("--y", `${cy}px`);
+          const angle = (Math.PI * 2 * i) / count;
+          const distance = 60 + Math.random() * 110;
+          confetto.style.setProperty("--dx", `${Math.cos(angle) * distance}px`);
+          confetto.style.setProperty("--dy", `${Math.sin(angle) * distance - 18}px`);
+          confetto.style.width = `${6 + Math.random() * 8}px`;
+          confetto.style.height = `${10 + Math.random() * 12}px`;
+          confettiLayer.appendChild(confetto);
+          setTimeout(() => confetto.remove(), 1000);
+        }
+      }
+
+      function typewriter(el, text, speed = 24) {
+        return new Promise((resolve) => {
+          let index = 0;
+          el.textContent = "";
+          const tick = () => {
+            el.textContent = text.slice(0, index);
+            index += 1;
+            if (index <= text.length) {
+              setTimeout(tick, reducedMotion ? 0 : speed);
+            } else {
+              resolve();
+            }
+          };
+          tick();
+        });
+      }
+
+      function toggleLoading(show) {
+        loadingOverlay.classList.toggle("show", show);
+        loadingOverlay.setAttribute("aria-hidden", show ? "false" : "true");
+      }
+
+      function showWhatsAppModal() {
+        whatsappModal.classList.add("show");
+        whatsappModal.setAttribute("aria-hidden", "false");
+      }
+
+      function hideWhatsAppModal() {
+        whatsappModal.classList.remove("show");
+        whatsappModal.setAttribute("aria-hidden", "true");
+      }
+
+      function sendToFormspree() {
+        const payload = {
+          _subject: "Elizabeth's romantic quiz answers",
+          name: "Elizabeth",
+          email: "jmcustoms1609@gmail.com",
+          favorite_memory: state.answers.favorite_memory,
+          love_us: state.answers.love_us,
+          song: state.answers.song,
+          message:
+            `Favorite memory: ${state.answers.favorite_memory}\n\n` +
+            `What she loves: ${state.answers.love_us}\n\n` +
+            `Song that reminds her of me: ${state.answers.song}\n\n` +
+            `Sent from: ${window.location.href}`
+        };
+
+        return fetch(FORM_ENDPOINT, {
+          method: "POST",
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(payload)
+        }).then(async (response) => {
+          let data = {};
+          try {
+            data = await response.json();
+          } catch (_) {}
+          if (!response.ok) {
+            throw new Error(data?.errors?.[0]?.message || "Form submission failed");
+          }
+          return data;
+        });
+      }
+
+      async function revealGift() {
+        if (state.submitting) return;
+        state.submitting = true;
+        nextBtn.disabled = true;
+        backBtn.disabled = true;
+        answerInput.disabled = true;
+        nextBtn.textContent = "Sending...";
+        toggleLoading(true);
+        playClick();
+
+        try {
+          await sendToFormspree();
+          toggleLoading(false);
+          setActiveScreen(finalScreen);
+          state.finalVisible = true;
+          setProgress(90, "Delivered");
+          burstConfetti(reducedMotion ? 12 : 42);
+          if (!reducedMotion) setTimeout(() => burstConfetti(20), 480);
+          await typewriter(letterText, FINAL_COPY, 18);
+          finalContinueBtn.style.display = "inline-flex";
+        } catch (_) {
+          toggleLoading(false);
+          state.submitting = false;
+          nextBtn.disabled = false;
+          backBtn.disabled = false;
+          answerInput.disabled = false;
+          nextBtn.textContent = "Reveal \u{1F4AB}";
+          showToast("Oops! Something went wrong, but I still love you \u{2764}\u{FE0F}");
+        }
+      }
+
+      function finishLetter() {
+        if (!state.finalVisible) return;
+        playClick();
+        setProgress(100, "Complete");
+        completeNote.textContent = "Now Talk to Me My Love";
+        completeNote.style.display = "block";
+        burstConfetti(reducedMotion ? 10 : 24);
+        showWhatsAppModal();
+      }
+
+      function openWhatsApp() {
+        playClick();
+        window.location.href = WHATSAPP_URL;
+      }
+
+      function updateScrollCueVisibility() {
+        const hasOverflow = letterFrame.scrollHeight > letterFrame.clientHeight + 4;
+        scrollCue.style.display = hasOverflow ? "inline-flex" : "none";
+        if (hasOverflow) {
+          const remaining = letterFrame.scrollHeight - letterFrame.scrollTop - letterFrame.clientHeight;
+          scrollCue.style.opacity = remaining < 18 ? "0" : "1";
+        }
+      }
+
+      function handlePrimaryAction() {
+        playClick();
+
+        if (state.view === "welcome") {
+          state.view = "quiz";
+          setActiveScreen(quizScreen);
+          answerInput.disabled = false;
+          updateProgress();
+          return;
+        }
+
+        const answer = validateAnswer();
+        if (!answer) return;
+
+        const key = questions[state.index].key;
+        state.answers[key] = answer;
+
+        if (state.index < questions.length - 1) {
+          swapQuestion(state.index + 1);
+          return;
+        }
+
+        revealGift();
+      }
+
+      beginBtn.addEventListener("click", handlePrimaryAction);
+      nextBtn.addEventListener("click", handlePrimaryAction);
+      backBtn.addEventListener("click", () => {
+        if (state.index === 0) return;
+        playClick();
+        swapQuestion(state.index - 1);
+      });
+      finalContinueBtn.addEventListener("click", finishLetter);
+      closeWhatsAppModal.addEventListener("click", hideWhatsAppModal);
+      openWhatsAppBtn.addEventListener("click", openWhatsApp);
+
+      whatsappModal.addEventListener("click", (event) => {
+        if (event.target === whatsappModal) {
+          hideWhatsAppModal();
+        }
+      });
+
+      answerInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          handlePrimaryAction();
+        }
+      });
+
+      updateBackgroundLayers();
+      updateScrollCueVisibility();
+      letterFrame.addEventListener("scroll", () => {
+        const remaining = letterFrame.scrollHeight - letterFrame.scrollTop - letterFrame.clientHeight;
+        scrollCue.style.opacity = remaining < 18 ? "0" : "1";
+      });
+      window.addEventListener("resize", updateScrollCueVisibility);
+      progressFill.style.width = "0%";
+      progressLabel.textContent = "Welcome";
+      progressPercent.textContent = "0%";
+      answerInput.disabled = true;
+      backBtn.disabled = false;
+      finalContinueBtn.style.display = "none";
+      completeNote.style.display = "none";
+      whatsappModal.setAttribute("aria-hidden", "true");
+    })();
+  </script>
+</body>
+</html>
